@@ -6,7 +6,12 @@ version: 1.0.0
 date-released: "2026-12-08"
 license: CC-BY-4.0
 repository-code: "https://github.com/haisonchou/CottonGEM"
-url: "https://doi.org/10.5281/zenodo.CHANGE-ME"
+url: "https://cstr.cn/31253.11.sciencedb.01dta"
+identifiers:
+  - type: other
+    value: "CSTR:31253.11.sciencedb.01dta"
+  - type: url
+    value: "https://huggingface.co/datasets/haisonchou/CottonGEM"
 keywords:
   - agriculture
   - genotype-by-environment
