@@ -43,6 +43,39 @@ class LSTMNet(nn.Module):
         return torch.clamp(self.head(out), -6.0, 6.0)
 
 
+class TransformerNet(nn.Module):
+    """Encoder-only Transformer over the whole season (drivers are known in advance).
+
+    Same interface as LSTMNet; 2 layers, 4 heads, d_model = hidden. No causal mask: this is state
+    reconstruction with exogenous drivers, not open-loop forecasting.
+    """
+
+    def __init__(self, n_u: int = 17, n_x0: int = 11, hidden: int = 96, n_out: int = 8,
+                 n_layers: int = 2, n_heads: int = 4, max_len: int = 400):
+        super().__init__()
+        self.inp = nn.Linear(n_u + n_x0, hidden)
+        self.pos = nn.Parameter(torch.zeros(1, max_len, hidden))
+        layer = nn.TransformerEncoderLayer(d_model=hidden, nhead=n_heads, dim_feedforward=hidden * 2,
+                                           dropout=0.0, batch_first=True, norm_first=True)
+        self.enc = nn.TransformerEncoder(layer, num_layers=n_layers)
+        self.head = nn.Linear(hidden, n_out)
+
+    def forward(self, u: torch.Tensor, x0: torch.Tensor) -> torch.Tensor:
+        B, T, _ = u.shape
+        inp = torch.cat([u, x0.unsqueeze(1).expand(B, T, -1)], dim=-1)
+        h = self.inp(inp) + self.pos[:, :T]
+        h = self.enc(h)
+        return torch.clamp(self.head(h), -6.0, 6.0)
+
+
+def build_model(kind: str, n_u: int, n_x0: int, hidden: int) -> nn.Module:
+    if kind == "lstm":
+        return LSTMNet(n_u=n_u, n_x0=n_x0, hidden=hidden)
+    if kind == "transformer":
+        return TransformerNet(n_u=n_u, n_x0=n_x0, hidden=hidden)
+    raise ValueError(f"unknown model kind: {kind}")
+
+
 def get_split(data_dir: Path, axis: str, part: str):
     """Raw npz (standardized u/y, raw x0) — the network works in standardized space."""
     z = np.load(Path(data_dir) / "splits" / f"{axis}_{part}.npz", allow_pickle=False)
@@ -51,12 +84,12 @@ def get_split(data_dir: Path, axis: str, part: str):
             {k: z[k] for k in z.files}, None)
 
 
-def train(data_dir: Path, epochs: int, limit: int, seed: int, hidden: int):
+def train(data_dir: Path, epochs: int, limit: int, seed: int, hidden: int, kind: str = "lstm"):
     torch.manual_seed(seed)
     u, y, m, x0, tens, meta = get_split(data_dir, "id", "train")
     if limit:
         u, y, m, x0 = u[:limit], y[:limit], m[:limit], x0[:limit]
-    net = LSTMNet(n_u=u.shape[-1], n_x0=x0.shape[-1], hidden=hidden)
+    net = build_model(kind, u.shape[-1], x0.shape[-1], hidden)
     opt = torch.optim.Adam(net.parameters(), lr=2e-3)
     lossf = nn.MSELoss(reduction="none")
 
@@ -145,6 +178,7 @@ def main() -> int:
     ap.add_argument("--epochs", type=int, default=4)
     ap.add_argument("--limit", type=int, default=1500, help="training rows (0 = all)")
     ap.add_argument("--hidden", type=int, default=96)
+    ap.add_argument("--model", default="lstm", choices=["lstm", "transformer"])
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--out", default="results")
     args = ap.parse_args()
@@ -153,17 +187,17 @@ def main() -> int:
     norms = load_norms(data_dir)
     bounds = channel_bounds(data_dir, norms)
     t0 = time.time()
-    net = train(data_dir, args.epochs, args.limit, args.seed, args.hidden)
+    net = train(data_dir, args.epochs, args.limit, args.seed, args.hidden, args.model)
     axes = ["id", "year", "site", "soil", "genotype", "mgmt"] if args.axis == "all" else [args.axis]
     out_dir = Path(args.out)
     out_dir.mkdir(parents=True, exist_ok=True)
     rows = []
     for axis in axes:
         res = evaluate(net, data_dir, axis, norms, bounds)
-        rec = {"task": "T1", "model": "lstm-ref", "axis": axis, "seed": args.seed,
+        rec = {"task": "T1", "model": f"{args.model}-ref", "axis": axis, "seed": args.seed,
                "hidden": args.hidden, "train_limit": args.limit, "epochs": args.epochs,
                "metrics": res, "runtime_s": round(time.time() - t0, 1), "git_sha": git_sha()}
-        (out_dir / f"T1_{axis}_lstm.json").write_text(json.dumps(rec, indent=2), encoding="utf-8")
+        (out_dir / f"T1_{axis}_{args.model}.json").write_text(json.dumps(rec, indent=2), encoding="utf-8")
         rows.append((axis, res["dvs"]["nrmse"], res["LAI"]["nrmse"], res["AGW"]["nrmse"],
                      res["Boll"]["nrmse"], res["boll_final"]["r2"]))
     print(f"\n{'axis':10s} {'dvs':>7s} {'LAI':>7s} {'AGW':>7s} {'Boll':>7s} {'R2_boll':>8s}")
