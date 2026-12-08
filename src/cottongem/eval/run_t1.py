@@ -153,6 +153,9 @@ def evaluate(net, data_dir: Path, axis: str, norms: dict, bounds: np.ndarray):
     out["boll_final"] = {"nrmse": round(float(metrics.nrmse(boll_t, boll_p)), 4),
                          "r2": round(float(metrics.r2(boll_t, boll_p)), 4)}
     out["n_rows"] = int(len(y))
+    out["_pred"] = yp.astype(np.float32)
+    out["_truth"] = yt.astype(np.float32)
+    out["_mask"] = mask
     return out
 
 
@@ -181,6 +184,7 @@ def main() -> int:
     ap.add_argument("--model", default="lstm", choices=["lstm", "transformer"])
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--out", default="results")
+    ap.add_argument("--save-pred", default="", help="dump per-axis predictions as npz for T5")
     args = ap.parse_args()
 
     data_dir = Path(args.data)
@@ -194,6 +198,12 @@ def main() -> int:
     rows = []
     for axis in axes:
         res = evaluate(net, data_dir, axis, norms, bounds)
+        if args.save_pred:
+            pd_dir = Path(args.save_pred)
+            pd_dir.mkdir(parents=True, exist_ok=True)
+            np.savez_compressed(pd_dir / f"T1_{axis}_{args.model}.npz",
+                                pred=res.pop("_pred"), truth=res.pop("_truth"),
+                                mask=res.pop("_mask"))
         rec = {"task": "T1", "model": f"{args.model}-ref", "axis": axis, "seed": args.seed,
                "hidden": args.hidden, "train_limit": args.limit, "epochs": args.epochs,
                "metrics": res, "runtime_s": round(time.time() - t0, 1), "git_sha": git_sha()}
