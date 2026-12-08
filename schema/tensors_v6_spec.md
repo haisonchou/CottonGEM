@@ -62,7 +62,7 @@ No trajectory appears in two parts of the same axis (`verify` asserts this).
 
 ## 5. Acceptance and what the variance decomposition shows
 
-`audit/acceptance.csv` records 31 checks, all `PASS`: file count, 14,400 rows, the three main
+`data/full-14400/audit/acceptance.csv` records 31 checks, all `PASS`: file count, 14,400 rows, the three main
 shapes, index coverage (12 / 200 / 1,200 / 6), 40 site × soil cells, 6,840 plausible rows, mask equals
 season length, decode round-trip (<0.01 kg ha⁻¹), no cross-fold overlap, and a minimum of 240
 trajectories per split part.
@@ -86,8 +86,8 @@ python code/build_tensors_v6.py --design meta/design_full-14400.json \
        --runs-dir <apsim runs dir> --runs-jsonl <runs log> --out data/full-14400
 ```
 
-The 14,400 SQLite DailyReport files come from `tools/design_v6.py` + `tools/runall.py` in the
-simulation repository (14 workers, ~0.9 s per run, 3.5 h in total).
+The 14,400 SQLite DailyReport files come from the simulation repository (its `design_v6.py` and
+`runall.py`; 14 workers, ~0.9 s per run, 3.5 h in total).
 
 ## 7. Known limitations
 

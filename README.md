@@ -29,9 +29,9 @@ ranking and conservation-aware scoring.
 | Component | State |
 |---|---|
 | `schema/` | ✅ frozen (`tensors_v5_spec.md`, `tensors_v6_spec.md`) |
-| `code/build_tensors.py` | 🚧 standalone refactor in progress (currently split across `v5`/`v6`, still imports the private `cpm` package) |
+| `code/build_tensors_v6.py` | 🚧 standalone refactor in progress (currently split across `v5`/`v6`, still imports the private `cpm` package) |
 | `code/verify.py`, `code/split_checker.py` | 🚧 |
-| `eval/` (load, metrics, baselines, leaderboard) | 🚧 |
+| `src/cottongem/eval/` (loaders, metrics, baselines) | 🚧 |
 | Data release | 🚧 `v1.0.0` freeze after the 14,400-run batch completes |
 
 Nothing here is silently broken: when a component is not usable yet it is marked 🚧 and the README
@@ -42,10 +42,10 @@ says so. The first tagged release will be `v1.0.0` together with the data DOI.
 ```
 schema/    tensor specifications (authoritative for column names, units, normalization)
 code/      generator and acceptance checks
-eval/      loaders, metrics, baselines, leaderboard
+src/cottongem/eval/   loaders, metrics, baselines
 ```
 
-## Quick start (once `eval/` lands)
+## Quick start (once the package is installable)
 
 ```bash
 git clone https://github.com/haisonchou/CottonGEM.git

@@ -126,7 +126,7 @@ CO₂, so `p` stops at the daily gross-assimilation level.
 
 ## 6. Acceptance
 
-`audit/acceptance.csv` records 17 checks: file count, row count, the three main shapes, index
+`data/core-2880/audit/acceptance.csv` records 17 checks: file count, row count, the three main shapes, index
 coverage, `y_mask` equal to the season length, decode round-trip on yield (<0.01 kg ha⁻¹),
 `plausible` index coverage, and the per-split minimum size.
 

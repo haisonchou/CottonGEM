@@ -29,6 +29,6 @@ python -m cpm.pipeline.build_tensors_v6 --verify-only
 
 1. `pip install -e .` alone is enough to run `build_tensors.py` on a directory of `.db` files;
 2. no import of `cpm.*`; only `numpy`, `pandas`, `pyarrow`, `sqlite3` (+ `pytest` for tests);
-3. `python -m cottongem.verify --data <release>` reproduces `audit/acceptance.csv` byte-for-byte;
+3. `python -m cottongem.verify --data <release>` reproduces `data/full-14400/audit/acceptance.csv` byte-for-byte;
 4. `python -m cottongem.split_checker --data <release>` exits non-zero on any leak;
 5. a 24-run smoke fixture (< 5 MB) is committed so the pipeline can be tested without APSIM.
