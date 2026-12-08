@@ -62,7 +62,7 @@ No trajectory appears in two parts of the same axis (`verify` asserts this).
 
 ## 5. Acceptance and what the variance decomposition shows
 
-`audit/acceptance_v6.csv` records 31 checks, all `PASS`: file count, 14,400 rows, the three main
+`audit/acceptance.csv` records 31 checks, all `PASS`: file count, 14,400 rows, the three main
 shapes, index coverage (12 / 200 / 1,200 / 6), 40 site × soil cells, 6,840 plausible rows, mask equals
 season length, decode round-trip (<0.01 kg ha⁻¹), no cross-fold overlap, and a minimum of 240
 trajectories per split part.
