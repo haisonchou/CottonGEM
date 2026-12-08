@@ -1,12 +1,14 @@
 # CottonGEM
 
+![CottonGEM cover](figs/cover.png)
+
 Code, schemas and the evaluation harness for **CottonGEM** — a controlled-mechanism benchmark for
 genotype–environment–management (G×E×M) extrapolation in cotton.
 
 | | |
 |---|---|
-| Dataset | 12 genotypes × 20 environments (8 sites × 5 years) × 6 management regimes = 2,880 daily trajectories; the extended release crosses soil with site (14,400 trajectories) |
-| Data download | Hugging Face `haisonchou/CottonGEM` (mirror) + Zenodo DOI (permanent, *pending*) |
+| Dataset | 12 genotypes × 40 environments (8 sites × 5 years) × 6 management regimes = 2,880 daily trajectories; the extended release crosses soil with site: 200 environments × 6 regimes = 14,400 trajectories |
+| Data download | [Hugging Face](https://huggingface.co/datasets/haisonchou/CottonGEM) (mirror); ScienceDB archive `CSTR:31253.11.sciencedb.01dta` (DOI under review) |
 | Paper | KDD 2027, Datasets and Benchmarks Track (*under review*) |
 | Licence | code MIT · data CC BY 4.0 |
 
