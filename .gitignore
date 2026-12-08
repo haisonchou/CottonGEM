@@ -1,0 +1,32 @@
+# data (distributed on Hugging Face / Zenodo, not in git)
+data/
+*.npz
+*.parquet
+*.db
+*.met
+*.soil.xml
+*.tar
+*.tar.gz
+*.tar.zst
+build/
+runs/
+results/
+
+# scratch
+.scratch/
+*.log
+*.jsonl
+
+# python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+
+# os / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

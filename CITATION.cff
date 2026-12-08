@@ -1,0 +1,51 @@
+cff-version: 1.2.0
+message: "If you use CottonGEM, please cite this dataset and the APSIM version used to generate it."
+title: "CottonGEM: a controlled-mechanism benchmark for genotype-environment-management extrapolation in cotton"
+type: dataset
+version: 1.0.0
+date-released: "2026-12-08"
+license: CC-BY-4.0
+repository-code: "https://github.com/haisonchou/CottonGEM"
+url: "https://doi.org/10.5281/zenodo.CHANGE-ME"
+keywords:
+  - agriculture
+  - genotype-by-environment
+  - crop simulation
+  - APSIM
+  - benchmark
+  - system identification
+  - counterfactual
+abstract: >-
+  A full-factorial simulated benchmark of 2,880 daily cotton trajectories (12 genotypes x 40
+  environments x 6 management regimes) generated with APSIM Next Gen, released as tensors of
+  drivers, observations and mechanism layers, together with the generating genotype parameters
+  and six leakage-checked splits. Supports genotype-parameter recovery, extrapolation and
+  counterfactual management ranking.
+authors:
+  - family-names: "Zhu"
+    given-names: "Guoliang"
+    email: "107556526402@xju.edu.cn"
+    affiliation: "Xinjiang University, School of Computer Science and Technology, Urumqi, China; International Research Laboratory of Silk Road Multilingual Cognitive Computing, Urumqi, China; Xinjiang Engineering Vocational University, Tiemenguan, China"
+  - family-names: "Liu"
+    given-names: "Shengquan"
+    email: "liu@xju.edu.cn"
+    affiliation: "Xinjiang University, School of Computer Science and Technology, Urumqi, China; International Research Laboratory of Silk Road Multilingual Cognitive Computing, Urumqi, China"
+contact:
+  - family-names: "Liu"
+    given-names: "Shengquan"
+    email: "liu@xju.edu.cn"
+    affiliation: "Xinjiang University, School of Computer Science and Technology, Urumqi, China"
+references:
+  - type: software
+    title: "APSIM Next Gen"
+    version: "2026.11.8146.0"
+    authors:
+      - name: "APSIM Initiative"
+    url: "https://www.apsim.info/"
+  - type: thesis
+    title: "种植适宜性条件下DSSAT模型与遥感数据同化的区域尺度棉花水-氮制度优化"
+    authors:
+      - family-names: "贾"
+        given-names: "咏霖"
+    year: 2025
+    doi: "10.27409/d.cnki.gxbnu.2025.000135"
