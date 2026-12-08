@@ -1,74 +1,98 @@
-# tensors_v6 标准（v5 的 schema + 土壤与站点交叉）
+# tensors_v6 — `full-14400` tensor specification
 
-> 与 `tensors_v5_spec.md` 的**唯一结构差异**是索引的语义与基数：v5 里土壤是站点的函数
-> （8 站只有 5 套剖面，`soil == f(site)`），所以没有独立的土壤外推轴；v6 把每个站放到每套剖面上跑。
+> Version 1.0.0 · 2026-12-08. Same channels, units, normalization and masks as
+> `tensors_v5_spec.md`; **only the indices and the design change**, because the soil profile is now
+> crossed with the site instead of being a property of it.
 
-## 1. 设计
+## 1. Design matrix
 
 ```
-14,400 = 12 品种 × 8 站点 × 5 土壤剖面 × 5 年（2020–2024）× 6 管理
-         其中 6,840 条 plausible（本站剖面或同区域剖面），7,560 条为跨区域反事实
+14,400 = 12 genotypes × 200 environments × 6 management regimes
+         environment = 8 sites × 5 soil profiles × 5 years (2020–2024)
+         envm = env × 6 = 1,200
 ```
 
-| 轴 | 基数 | 说明 |
+| Axis | Cardinality | Note |
 |---|---|---|
-| `gid` | 12 | 3 实测（ZM113/ZM1003/XLZ63）+ 9 虚拟（`V_{early,mid,late}_{055,065,072}`） |
-| `site` | 8 | SHZ/CHAN/SHAW（北疆）、AKSU/ARAL/KASH/KORL/TUMX（南疆） |
-| `soil` | 5 | AKSU/CHAN/SHZ/TUMX/BQZ，与 `site` **独立** |
+| `gid` | 12 | same genotype set as `core-2880` |
+| `site` | 8 | SHZ, CHAN, SHAW (north) · AKSU, ARAL, KASH, KORL, TUMX (south) |
+| `soil` | 5 | AKSU, CHAN, SHZ, TUMX, BQZ — **independent of `site`** |
 | `year` | 5 | 2020–2024 |
 | `mgmt` | 6 | M1–M6 |
 
-## 2. 索引语义（**与 v5 不同**）
+Of the 40 site × soil cells, 19 are flagged `plausible = true` (the profile belongs to the site or to
+its region), giving 6,840 trajectories; the remaining 7,560 are cross-region counterfactuals and carry
+`plausible = false`. The main results table uses the plausible subset; the appendix reports the full
+crossing.
 
-| 索引 | v5 | v6 |
+## 2. What differs from v5
+
+| Item | v5 (`core-2880`) | v6 (`full-14400`) |
 |---|---|---|
+| Soil | `soil == f(site)` | each site under all 5 profiles |
 | `env` | `(site, year)` = 40 | **`(site, soil, year)` = 200** |
-| `envm` | `env × 6 + mgmt` = 240 | **`env × 6 + mgmt` = 1,200** |
+| `envm` | 240 | **1,200** |
+| `meta.parquet` | 21 columns | adds `soil_index`, `native_soil`, `plausible` |
+| `soil` split | unusable (collinear with site) | train AKSU/CHAN/SHZ · val TUMX · test BQZ |
+| `id` split | grouped by `envm` | same rule |
+| Acceptance | 17 checks | 31 checks (adds index coverage, cross-fold overlap, four-way variance decomposition) |
 
-排序：`env` 按 `(site_index, soil_index, year)`；`site_index`/`soil_index` 见 `meta.parquet`。
+All tensor keys, shapes (T = 275), units, `log1p` columns and the standardization scheme are identical
+to v5 — a loader written for `core-2880` runs on `full-14400` unchanged apart from the index
+cardinalities.
 
-## 3. 张量与列（与 v5 完全一致）
+## 3. Indices
 
-`u (N,275,17)`、`y (N,275,8)`、`p (N,275,16)`、`y_mask`、`p_mask`、`x0 (11)`、`yf (8)`、`s (8)`、
-`c (5)`、`g_traits (8)`，列名与单位见 `tensors_v5_spec.md` §3 与 `feature_names_v6.json`。
-归一化、`log1p` 列、`x0`/`c` 存原始值等口径全部沿用 v5（见 `DATA-gxe-tensors-v5` 报告 §2）。
+- `env` sorts by `(site_index, soil_index, year)`; both indices are columns of `meta.parquet`.
+- `envm = env * 6 + mgmt`.
+- `row` points at the matching row of `meta.parquet`, so any tensor can be joined back to its metadata.
 
-## 4. `meta.parquet` 新增列
+## 4. Splits
 
-| 列 | 含义 |
-|---|---|
-| `soil_index` | 剖面索引 0–4 |
-| `native_soil` | 该剖面是否为本站的原生剖面 |
-| `plausible` | 本站 + 本剖面是否生态合理（本站或同区域）；**论文主表只用 `plausible=True` 的子集** |
+| Axis | train | val | test |
+|---|---|---|---|
+| `id` | 10,080 | 2,160 | 2,160 |
+| `year` | 8,640 (2020–22) | 2,880 (2023) | 2,880 (2024) |
+| `site` | 10,800 (6 sites) | 1,800 (KASH) | 1,800 (SHZ) |
+| `soil` | 8,640 (AKSU/CHAN/SHZ) | 2,880 (TUMX) | 2,880 (BQZ) |
+| `genotype` | 11,220 (11 genotypes) | 1,980 | 1,200 (XLZ63) |
+| `mgmt` | 9,600 (M1–M4) | 2,400 (M6) | 2,400 (M5) |
 
-## 5. 划分（6 组）
+No trajectory appears in two parts of the same axis (`verify` asserts this).
 
-| 轴 | train | val | test | 语义 |
-|---|---|---|---|---|
-| `id` | 70 % 的 `envm` 整组 | 15 % | 15 % | 同分布（**按 `envm` 分组**，v5 的按轨迹随机已废） |
-| `year` | 2020–2022 | 2023 | 2024 | 气象年外推 |
-| `site` | 6 站 | KASH | SHZ | 站点外推（每站含全部 5 套剖面） |
-| `soil` | AKSU/CHAN/SHZ | TUMX | BQZ | **土壤外推（现在与站点独立）** |
-| `genotype` | 11 品种 | train 内 15 % | XLZ63 | 品种零样本 |
-| `mgmt` | M1–M4 | M6 | M5 | 管理外推 |
+## 5. Acceptance and what the variance decomposition shows
 
-## 6. 验收
+`audit/acceptance_v6.csv` records 31 checks, all `PASS`: file count, 14,400 rows, the three main
+shapes, index coverage (12 / 200 / 1,200 / 6), 40 site × soil cells, 6,840 plausible rows, mask equals
+season length, decode round-trip (<0.01 kg ha⁻¹), no cross-fold overlap, and a minimum of 240
+trajectories per split part.
 
-`acceptance_v6.csv` 覆盖：文件数/条数/三个主形状/索引基数/`site×soil`=40/`plausible`=6,840/
-`y_mask` 与轨迹长度一致/归一化可逆/五因子方差分解/固定效应 R²/每折条数。
+Yield sums of squares over the 14,400 rows (sequential, main effects):
 
-方差分解用**顺序（Type I）平方和**：G → site → soil → year → mgmt → 残差，报告各因子占总平方和的百分比
-与 `R²`。注意这与 v5 的 G/E/M 三项分解**不可直接比较**（v5 的"环境"把站点、土壤、年份混在一起）。
+| G | site | soil | year | mgmt | residual |
+|---|---|---|---|---|---|
+| 2.73 % | 0.77 % | 2.04 % | 0.45 % | **86.30 %** | 7.71 % |
 
-## 7. 生成
+The 7.7 % residual is almost entirely genotype × environment interaction: adding an explicit
+genotype × soil interaction term to the additive model raises R² by only 0.02 points. In
+`core-2880` the same additive model reaches R² = 98.4 % because soil–site confounding pushes the
+interaction into the environment main effect. **Crossing soil with site is therefore what makes the
+interaction visible**, and that is the reason `full-14400` exists.
 
-```powershell
-cd D:\zhugl\research\dssat\APSIM-GxE
-python tools\design_v6.py                     # configs/design_v6.json
-python tools\runall.py --design configs\design_v6.json --rundir build\runs_v6 `
-    --out results\gxe_runs_v6.jsonl --workers 14 --skip-existing
+## 6. Rebuilding
 
-cd D:\zhugl\research\cotton-process-model
-python -m cpm.pipeline.build_tensors_v6        # -> data/tensors_v6
-python -m cpm.pipeline.build_tensors_v6 --verify-only
+```bash
+python code/build_tensors_v6.py --design meta/design_full-14400.json \
+       --runs-dir <apsim runs dir> --runs-jsonl <runs log> --out data/full-14400
 ```
+
+The 14,400 SQLite DailyReport files come from `tools/design_v6.py` + `tools/runall.py` in the
+simulation repository (14 workers, ~0.9 s per run, 3.5 h in total).
+
+## 7. Known limitations
+
+1. Cross-region soil swaps are counterfactuals; filter with `plausible = true` for the main table.
+2. Three of the five profiles use texture-class midpoints for bulk density and hydraulic parameters;
+   the soil axis measures sensitivity to profile perturbation, not real soil variability.
+3. Everything else listed in `tensors_v5_spec.md` §8 still applies (single simulator, no nitrogen
+   state, six irrigated regimes, nine synthetic genotypes, NASA POWER bias).
