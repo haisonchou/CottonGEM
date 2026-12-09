@@ -1,4 +1,4 @@
-# tensors_v5 — `core-2880` tensor specification
+# Tensor specification — `core-2880` (core design)
 
 > Version 1.0.0 · 2026-12-08. This document defines the layout of `data/core-2880/`.
 > The extended version (`full-14400`) uses the same channels and differs only in its indices —
@@ -133,7 +133,7 @@ coverage, `y_mask` equal to the season length, decode round-trip on yield (<0.01
 ## 7. Rebuilding
 
 ```bash
-python code/build_tensors_v5.py --design meta/design_core-2880.json \
+python code/build_tensors.py --design meta/design_core-2880.json \
        --runs-dir <apsim runs dir> --runs-jsonl <runs log> --out data/core-2880
 ```
 

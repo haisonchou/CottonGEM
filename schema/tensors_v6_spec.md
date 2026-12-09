@@ -1,4 +1,4 @@
-# tensors_v6 — `full-14400` tensor specification
+# Tensor specification — `full-14400` (full design)
 
 > Version 1.0.0 · 2026-12-08. Same channels, units, normalization and masks as
 > `tensors_v5_spec.md`; **only the indices and the design change**, because the soil profile is now
@@ -25,9 +25,9 @@ its region), giving 6,840 trajectories; the remaining 7,560 are cross-region cou
 `plausible = false`. The main results table uses the plausible subset; the appendix reports the full
 crossing.
 
-## 2. What differs from v5
+## 2. What differs from the core design
 
-| Item | v5 (`core-2880`) | v6 (`full-14400`) |
+| Item | core (`core-2880`) | full (`full-14400`) |
 |---|---|---|
 | Soil | `soil == f(site)` | each site under all 5 profiles |
 | `env` | `(site, year)` = 40 | **`(site, soil, year)` = 200** |
@@ -38,7 +38,7 @@ crossing.
 | Acceptance | 17 checks | 31 checks (adds index coverage, cross-fold overlap, four-way variance decomposition) |
 
 All tensor keys, shapes (T = 275), units, `log1p` columns and the standardization scheme are identical
-to v5 — a loader written for `core-2880` runs on `full-14400` unchanged apart from the index
+to the core design — a loader written for `core-2880` runs on `full-14400` unchanged apart from the index
 cardinalities.
 
 ## 3. Indices
@@ -82,7 +82,7 @@ interaction visible**, and that is the reason `full-14400` exists.
 ## 6. Rebuilding
 
 ```bash
-python code/build_tensors_v6.py --design meta/design_full-14400.json \
+python code/build_tensors.py --design meta/design_full-14400.json \
        --runs-dir <apsim runs dir> --runs-jsonl <runs log> --out data/full-14400
 ```
 

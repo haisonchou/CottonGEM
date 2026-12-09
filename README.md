@@ -28,8 +28,8 @@ ranking and conservation-aware scoring.
 
 | Component | State |
 |---|---|
-| `schema/` | ✅ frozen (`tensors_v5_spec.md`, `tensors_v6_spec.md`) |
-| `code/build_tensors_v6.py` | 🚧 standalone refactor in progress (currently split across `v5`/`v6`, still imports the private `cpm` package) |
+| `schema/` | ✅ frozen (one spec per released design: `core-2880`, `full-14400`; file names still carry the internal build suffix — rename pending) |
+| `code/build_tensors.py` | 🚧 standalone refactor in progress (one entry point for both designs, selected by `--design`; still imports the private `cpm` package) |
 | `code/verify.py`, `code/split_checker.py` | 🚧 |
 | `src/cottongem/eval/` (loaders, metrics, baselines) | 🚧 |
 | Data release | 🚧 `v1.0.0` freeze after the 14,400-run batch completes |
@@ -64,7 +64,7 @@ See `CITATION.cff`. Please cite the dataset **and** APSIM Next Gen 2026.11.8146.
 
 ## Contact
 
-Guoliang Zhu (107556526402@xju.edu.cn) · Shengquan Liu (liu@xju.edu.cn) — Xinjiang University, Urumqi, China.
+Guoliang Zhu (107556526402@stu.xju.edu.cn) · Shengquan Liu (liu@xju.edu.cn) — Xinjiang University, Urumqi, China.
 
 ## Acknowledgments
 
