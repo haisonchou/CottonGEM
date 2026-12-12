@@ -29,14 +29,17 @@ counterfactual management ranking, with conservation-aware scoring.
 
 | Component | State |
 |---|---|
-| `schema/` | ✅ frozen (one spec per released design: `core-2880`, `full-14400`; file names still carry the internal build suffix — rename pending) |
-| `code/build_tensors.py` | 🚧 standalone refactor in progress (one entry point for both designs, selected by `--design`; still imports the private `cpm` package) |
-| `code/verify.py`, `code/split_checker.py` | 🚧 |
-| `src/cottongem/eval/` (loaders, metrics, baselines) | 🚧 |
-| Data release | 🚧 `v1.0.0` freeze after the 14,400-run batch completes |
+| `schema/` | ✅ frozen — one spec per released design (`core-2880`, `full-14400`); file names still carry the internal build suffix (rename pending) |
+| `code/verify.py` | ✅ recomputes a release's acceptance table from the released files alone (`full-14400`: 31/31 checks; `core-2880`: 35/35) |
+| `code/split_checker.py` | ✅ asserts that no `row` crosses parts and that every part is usable |
+| `code/build_tensors_v5.py`, `code/build_tensors_v6.py` | 🚧 standalone refactor in progress (one `--design` entry point; still imports the private `cpm` package) |
+| `src/cottongem/eval/` | 🚧 loaders, metrics, `repair()` and the baseline runners; `run_t1.py` / `run_t2_*.py` produced the paper's LSTM and Transformer numbers — research code, no API guarantee |
+| Data release | ✅ `v1.0.0` (2026-12-08) with the 14,400-run batch, and `v1.0.1` (2026-12-12, documentation only, data unchanged); DOI [`10.57760/sciencedb.01dta`](https://doi.org/10.57760/sciencedb.01dta) |
+| Paper | 🚧 KDD 2027 Datasets & Benchmarks Track, under review |
 
-Nothing here is silently broken: when a component is not usable yet it is marked 🚧 and the README
-says so. The first tagged release will be `v1.0.0` together with the data DOI.
+Nothing here is silently broken: components that are not usable yet are marked 🚧 and the README says
+so. `v1.0.0` was tagged together with the data DOI on 2026-12-08; `v1.0.1` is a documentation-only
+update.
 
 ## Layout
 
