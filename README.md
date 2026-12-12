@@ -42,8 +42,21 @@ says so. The first tagged release will be `v1.0.0` together with the data DOI.
 ```
 schema/    tensor specifications (authoritative for column names, units, normalization)
 code/      generator and acceptance checks
-src/cottongem/eval/   loaders, metrics, baselines
+src/cottongem/eval/   loaders, metrics, baselines; README.md holds the evaluation protocol
 ```
+
+### Where to look
+
+| You want | Go to |
+|---|---|
+| tensor layout, column names, units, normalisation | `schema/tensors_v5_spec.md`, `schema/tensors_v6_spec.md` |
+| evaluation protocol: submission format, schema checks, split checkpoints, baseline budgets, statistics | `src/cottongem/eval/README.md` |
+| the exact repair rules applied before metrics | `src/cottongem/eval/repair.py` (module docstring) |
+| split coverage matrix | `cards/coverage.csv` in the dataset package; recompute with `code/coverage_matrix.py` |
+| the data itself | [Hugging Face](https://huggingface.co/datasets/haisonchou/CottonGEM) or the ScienceDB record |
+
+This repository and the dataset schema are the authority for implementation details; the paper cites
+them instead of restating them, so where the two differ, this repository wins (please open an issue).
 
 ## Quick start (once the package is installable)
 
